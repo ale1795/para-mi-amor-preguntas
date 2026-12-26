@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2a0f18">
+<title>Mis respuestas para vos</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; }
+body {
+  min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  color: #3b2414; background: radial-gradient(ellipse at 50% 30%, #4a1f2a 0%, #2a0f18 55%, #14060b 100%);
+  font-family: "Segoe Print", "Comic Sans MS", cursive;
+}
+#bg { position: fixed; inset: 0; pointer-events: none; }
+.wrap { position: relative; width: min(94vw, 480px); height: min(90dvh, 760px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.scroll-closed { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: opacity .6s; }
+.scroll-closed.gone { position: absolute; opacity: 0; pointer-events: none; }
+.roll { position: relative; width: 88%; height: 70px; border-radius: 35px; background: linear-gradient(180deg, #c9a46a, #f1dcae 30%, #e3c48c 55%, #b48a4e 85%, #8f6a36); box-shadow: 0 14px 30px rgba(0,0,0,.55); }
+.roll::before, .roll::after { content: ""; position: absolute; top: 50%; width: 26px; height: 84px; margin-top: -42px; border-radius: 12px; background: linear-gradient(90deg, #4a2a14, #7a4a24 40%, #3a1f0e); }
+.roll::before { left: -14px; } .roll::after { right: -14px; }
+.ribbon { position: absolute; top: -6px; left: 50%; width: 34px; height: 82px; margin-left: -17px; background: linear-gradient(90deg, #8e1b2c, #b8283c, #8e1b2c); }
+.seal, .mini-seal { display: flex; align-items: center; justify-content: center; color: #ffd9de; font-weight: 700; background: radial-gradient(circle at 35% 30%, #d03a4c, #8a1d2e 70%, #5e1520); clip-path: polygon(50% 0,61% 4%,72% 2%,80% 10%,90% 13%,94% 24%,100% 33%,97% 45%,100% 56%,94% 66%,92% 78%,82% 84%,76% 95%,64% 95%,53% 100%,42% 96%,30% 98%,22% 89%,11% 85%,8% 73%,1% 63%,4% 51%,0 40%,6% 30%,8% 18%,19% 13%,26% 3%,38% 4%); }
+.seal { position: absolute; z-index: 2; top: 50%; left: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; color: #ffd9de; font-size: 26px; animation: beat 1.8s ease-in-out infinite; }
+@keyframes beat { 0%,100% { transform: scale(1) rotate(-6deg); } 12% { transform: scale(1.1) rotate(-6deg); } 24% { transform: scale(1) rotate(-6deg); } }
+.closed-title { margin-top: 34px; text-align: center; color: #f6dcc0; }
+.closed-title .t { display: block; font-family: Georgia, serif; font-size: 54px; line-height: 1; font-style: italic; text-shadow: 0 0 20px rgba(255,150,170,.45); }
+.closed-title .s { display: block; margin-top: 10px; font-size: 24px; opacity: .8; }
+.scroll-closed { border: 0; padding: 0; color: inherit; background: transparent; font: inherit; }
+.papyrus { position: relative; display: none; width: 100%; height: 100%; flex-direction: column; }
+.papyrus.on { display: flex; }
+.rod { position: relative; z-index: 3; flex: none; height: 34px; border-radius: 17px; background: linear-gradient(180deg, #c9a46a, #f1dcae 35%, #d8b77d 60%, #8f6a36); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.rod::before, .rod::after { content: ""; position: absolute; top: 50%; width: 20px; height: 46px; margin-top: -23px; border-radius: 10px; background: linear-gradient(90deg, #4a2a14, #7a4a24 40%, #3a1f0e); }
+.rod::before { left: -10px; } .rod::after { right: -10px; }
+.sheet { position: relative; flex: 1; margin: -6px 4%; overflow: hidden; clip-path: inset(0 0 100% 0); animation: unroll 1.6s cubic-bezier(.6,.05,.3,1) .2s forwards; background-color: #ecd3a0; background-image: radial-gradient(ellipse at 50% 50%, #f5e2b8 0%, #ead09b 60%, #c99a5a 100%); box-shadow: inset 0 0 50px rgba(110,60,20,.55), inset 0 0 8px rgba(80,40,10,.6); }
+@keyframes unroll { to { clip-path: inset(0); } }
+.page { position: absolute; inset: 0; padding: 26px 24px 90px; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .6s ease; scrollbar-width: none; }
+.page::-webkit-scrollbar { display: none; }
+.page.on { opacity: 1; pointer-events: auto; }
+.num { text-align: center; color: #8a5a2b; font-size: 20px; letter-spacing: .08em; }
+.q { margin: 4px 0 14px; color: #7a1f2b; text-align: center; font-family: Georgia, serif; font-size: 36px; font-style: italic; line-height: 1.12; }
+.divider { display: block; width: 150px; height: 18px; margin: 0 auto 14px; }
+.a p { margin-bottom: 14px; font-size: 25px; line-height: 1.32; text-align: left; text-indent: 1.2em; }
+.a p:first-child::first-letter { color: #7a1f2b; font-family: Georgia, serif; font-size: 46px; line-height: .8; }
+.w { opacity: 0; filter: blur(2px); }
+.page.on .w { animation: ink .5s ease forwards; }
+.page.done .w { animation: none; opacity: 1; filter: none; }
+@keyframes ink { to { opacity: 1; filter: none; } }
+.doodle { position: absolute; color: #7a1f2b; font-size: 30px; opacity: .18; pointer-events: none; }
+.cover { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cover .big { color: #7a1f2b; font-family: Georgia, serif; font-size: 58px; font-style: italic; line-height: 1.05; }
+.cover p { margin-top: 16px; font-size: 26px; line-height: 1.3; }
+.cover .sign { margin-top: 18px; color: #7a1f2b; font-family: Georgia, serif; font-size: 40px; font-style: italic; }
+.mini-seal { width: 96px; height: 96px; margin: 22px auto 0; font-size: 30px; opacity: 0; transform: rotate(-8deg) scale(2.4); }
+.page.on .mini-seal { animation: stamp .7s cubic-bezier(.3,1.6,.5,1) 1.2s forwards; }
+@keyframes stamp { to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+.nav { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 26px 0 12px; background: linear-gradient(rgba(234,208,155,0), #e2c28a 45%); }
+.nav button { width: 46px; height: 46px; border: 2px solid #7a1f2b; border-radius: 50%; color: #7a1f2b; background: rgba(245,226,184,.9); font-family: inherit; font-size: 24px; font-weight: 700; cursor: pointer; }
+.nav button:disabled { opacity: .3; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 8px; height: 8px; border: 1.5px solid #7a1f2b; border-radius: 50%; transition: background .3s; }
+.dots i.f { background: #7a1f2b; }
+.fly { position: fixed; z-index: 9; pointer-events: none; font-size: 24px; animation: rise 3.5s ease-out forwards; }
+@keyframes rise { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-75vh) scale(1.3) rotate(20deg); opacity: 0; } }
+.tip { position: absolute; right: 0; bottom: 64px; left: 0; color: #8a5a2b; text-align: center; font-size: 18px; opacity: .8; pointer-events: none; }
+.home { position: fixed; z-index: 10; top: max(12px, env(safe-area-inset-top)); left: 12px; padding: 7px 13px; border: 1px solid rgba(246,220,192,.55); border-radius: 20px; color: #f6dcc0; background: rgba(20,6,11,.55); font: inherit; font-size: 16px; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<a class="home" href="./">← Volver al inicio</a>
+<main class="wrap">
+  <button class="scroll-closed" id="closed" aria-label="Abrir la carta para Pamela">
+    <span class="roll"><span class="ribbon"></span><span class="seal">G ♡ P</span></span>
+    <span class="closed-title"><span class="t">Para Pamela</span><span class="s">Tocá el sello para abrir 💌</span></span>
+  </button>
+  <div class="papyrus" id="papyrus" aria-label="Carta con mis respuestas">
+    <div class="rod"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="rod"></div>
+  </div>
+</main>
+<script>
+{
+  const DATA = [
+    ["¿Qué fue lo primero que pensaste de mí?", [
+      "Que eras muy bonita, que siempre me habías gustado y que tenías algo que llamaba muchísimo mi atención. Siempre te había visto, pero nunca había tenido la oportunidad de acercarme tanto a vos ni de conocerte de la manera en que hoy te conozco, hasta que Michael se cayó jajajajaja. 😂❤️ Quién iba a imaginar que de ese momento iba a comenzar algo tan bonito entre nosotros."
+    ]],
+    ["¿Cuál es tu recuerdo favorito conmigo?", [
+      "Definitivamente, cuando nos besamos por primera vez y aquel beso en el carro, vos en mi mejilla y yo en tu frente. Son dos momentos que guardo con muchísimo cariño porque fueron especiales para mí. Recuerdo esos nervios, la emoción de tenerte cerquita y lo bonito que se sentía compartir esos primeros momentos con vos. Si pudiera volver a vivirlos, lo haría una y otra vez. ❤️"
+    ]],
+    ["¿Qué es lo que más te gusta de mí?", [
+      "Tu don de gente, tu amabilidad, tu forma de ser y tu humor. Me encanta cómo tratás a las personas, con ese cariño y ese respeto que le das a quien te trata bien, y esa facilidad que tenés para hacer que un momento sea más bonito. Me gusta tu personalidad, tus ocurrencias, tus gestos y hasta esas pequeñas cosas que quizás vos no notás, pero que para mí te hacen única.",
+      "Me encanta tu forma de amar y la manera en que me demostrás tu amor, con tus detalles, tus palabras y esa forma tan tuya de cuidarme. Me encantan tus besos, tus caricias, la forma en que me acariciás y esa manera tan bonita que tenés de tocarme.",
+      "La verdad es que me encanta todo de vos. Y me encanta seguir descubriendo cosas tuyas y enamorarme cada día más de esos pequeños detalles. ❤️"
+    ]],
+    ["Si pudieras pedirme cualquier cosa ahorita, ¿qué sería?", [
+      "Tenerte siempre a mi lado y poder construir una vida juntos. Compartir nuestros días, despertar y saber que estás conmigo, acompañarnos en nuestros proyectos, celebrar nuestros logros y también estar juntos en los momentos difíciles. Quisiera que pudiéramos tener nuestro espacio, nuestro hogar, nuestras rutinas y esas pequeñas cosas cotidianas que al final terminan siendo las más bonitas. ❤️"
+    ]],
+    ["¿A dónde te gustaría que fuéramos juntos?", [
+      "Me gustaría llevarte a La Bocana. Quiero disfrutar del paisaje con vos, caminar juntos, conversar, tomarnos muchas fotos y simplemente disfrutar de estar los dos. Aunque también quiero que conozcamos muchísimos lugares más, viajar, descubrir nuevos destinos y tener un montón de recuerdos que algún día podamos recordar y contar juntos."
+    ]],
+    ['Completá la frase: "Contigo me siento..."', [
+      "Feliz, tranquilo, amado y seguro. Me siento en confianza para hablar de mis cosas, contarte lo que pienso, expresar lo que siento y mostrarte partes de mí que antes me costaba compartir. Me gusta saber que puedo ser yo mismo cuando estoy con vos. Me das mucha alegría y me hacés sentir que tengo a alguien con quien quiero compartir tantas cosas de la vida. ❤️"
+    ]],
+    ["¿Cómo me dirías te amo sin decir te amo?", [
+      "Eligiéndote todos los días, cuidándote, acompañándote, escuchándote y haciendo espacio para vos en mis planes. Construyendo nuestros sueños, formando una familia y trabajando juntos por ese hogar que tanto deseo compartir con vos. Demostrándote con mis acciones que no quiero solamente momentos bonitos, sino una vida a tu lado."
+    ]],
+    ["Algo que quieras decirme y nunca me hayas dicho", [
+      "A veces me pongo a pensar en todo lo que quisiera vivir con vos y me emociona imaginar nuestro futuro. Sueño con nuestra familia, nuestro hogar, llegar a casa y encontrarte, compartir nuestras alegrías, nuestras preocupaciones, nuestras comidas, nuestras conversaciones y hasta los días más sencillos. Quiero que tengamos un lugar al que ambos sintamos que pertenecemos, donde podamos crecer, apoyarnos y disfrutar de todo lo que construyamos.",
+      "También quiero que sepás que estar con vos me ha ayudado a descubrir muchas cosas de mí mismo, a expresar lo que siento y a hacer cosas que antes no imaginaba. Me hacés querer ser mejor, no solamente por vos, sino también por la vida que sueño construir a tu lado.",
+      "Te amo muchísimo, mi reina. Y si algo tengo claro es que quiero seguir escribiendo esta historia con vos. ❤️"
+    ]]
+  ];
+  const esc = text => text.replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+  const divider = '<svg class="divider" viewBox="0 0 150 18" aria-hidden="true"><path d="M5 9 H58 M92 9 H145" stroke="#8a5a2b" stroke-width="1.5" fill="none"/><path d="M75 15 C64 8 62 3 67 2 C71 1 74 4 75 6 C76 4 79 1 83 2 C88 3 86 8 75 15Z" fill="#7a1f2b"/></svg>';
+  const doodles = () => ["♡", "❦", "♥", "✿"].map((symbol, i) =>
+    `<span class="doodle" style="${["top:14px;left:14px","top:18px;right:16px","bottom:76px;left:18px","bottom:80px;right:20px"][i]};transform:rotate(${i % 2 ? 15 : -15}deg)">${symbol}</span>`
+  ).join("");
+  const sheet = document.getElementById("sheet");
+  let html = `<section class="page cover" data-i="0">${doodles()}
+    <div class="big">Mi amor</div>
+    <p>Vos me abriste tu corazón con tus respuestas…<br>ahora te toca leer las mías.</p>
+    <p style="font-size:22px;opacity:.75">Las mismas preguntas, contestadas por mí ♡</p>
+  </section>`;
+  DATA.forEach(([question, paragraphs], index) => {
+    let word = 0;
+    const body = paragraphs.map(paragraph => "<p>" + paragraph.split(" ").map(part =>
+      `<span class="w" style="animation-delay:${Math.min(word++ * .045, 9).toFixed(2)}s">${esc(part)}</span>`
+    ).join(" ") + "</p>").join("");
+    html += `<section class="page" data-i="${index + 1}">${doodles()}
+      <div class="num">${index + 1} de ${DATA.length}</div>
+      <h1 class="q">${esc(question)}</h1>${divider}
+      <div class="a">${body}</div>
+    </section>`;
+  });
+  html += `<section class="page cover" data-i="${DATA.length + 1}">${doodles()}
+    <div class="big">Te amo</div>
+    <p>Cada palabra de esta carta es tuya,<br>como lo es mi corazón.</p>
+    <p>Gracias por dejarme escribir esta historia con vos.</p>
+    <div class="sign">Para siempre tuyo ♡</div>
+    <div class="mini-seal">G ♡ P</div>
+  </section>`;
+  html += '<div class="tip" id="tip">deslizá o usá las flechas →</div><nav class="nav" aria-label="Navegación de la carta"><button id="prev" aria-label="Anterior">‹</button><div class="dots" id="dots" aria-hidden="true"></div><button id="next" aria-label="Siguiente">›</button></nav>';
+  sheet.innerHTML = html;
+
+  const pages = [...sheet.querySelectorAll(".page")];
+  const dots = document.getElementById("dots");
+  pages.forEach(() => dots.appendChild(document.createElement("i")));
+  let current = 0;
+  const go = index => {
+    if (index < 0 || index >= pages.length) return;
+    pages[current].classList.remove("on");
+    current = index;
+    const page = pages[current];
+    page.classList.remove("done");
+    page.scrollTop = 0;
+    void page.offsetWidth;
+    page.classList.add("on");
+    [...dots.children].forEach((dot, i) => dot.classList.toggle("f", i === current));
+    document.getElementById("prev").disabled = current === 0;
+    document.getElementById("next").disabled = current === pages.length - 1;
+    if (current > 0) document.getElementById("tip").style.display = "none";
+    hearts(current === pages.length - 1 ? 28 : 5);
+  };
+  document.getElementById("prev").addEventListener("click", () => go(current - 1));
+  document.getElementById("next").addEventListener("click", () => go(current + 1));
+  pages.forEach(page => page.addEventListener("click", () => page.classList.add("done")));
+  let startX = null, startY = 0;
+  sheet.addEventListener("touchstart", event => {
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener("touchend", event => {
+    if (startX === null) return;
+    const dx = event.changedTouches[0].clientX - startX;
+    const dy = event.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+  });
+  addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") go(current + 1);
+    if (event.key === "ArrowLeft") go(current - 1);
+  });
+  function hearts(count) {
+    for (let i = 0; i < count; i++) {
+      const heart = document.createElement("div");
+      heart.className = "fly";
+      heart.textContent = ["♥", "♡", "💕", "❤"][i % 4];
+      heart.style.left = innerWidth / 2 + (Math.random() - .5) * innerWidth * .8 + "px";
+      heart.style.top = innerHeight * (.7 + Math.random() * .25) + "px";
+      heart.style.color = Math.random() < .5 ? "#e0456a" : "#b45cc7";
+      heart.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 4800);
+    }
+  }
+  document.getElementById("closed").addEventListener("click", () => {
+    document.getElementById("closed").classList.add("gone");
+    document.getElementById("papyrus").classList.add("on");
+    hearts(14);
+    setTimeout(() => go(0), 1500);
+  });
+  const canvas = document.getElementById("bg");
+  const context = canvas.getContext("2d");
+  let width, height, particles = [];
+  const resize = () => {
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    width = innerWidth;
+    height = innerHeight;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    particles = Array.from({ length: Math.round(width / 22) }, () => ({
+      x: Math.random() * width, y: Math.random() * height, size: Math.random() * 10 + 6,
+      speed: Math.random() * .3 + .1, alpha: Math.random() * .25 + .08,
+      phase: Math.random() * 6, pink: Math.random() < .5
+    }));
+  };
+  const drawHeart = (x, y, size, alpha, pink) => {
+    context.save();
+    context.translate(x, y);
+    context.scale(size / 16, size / 16);
+    context.beginPath();
+    context.moveTo(0, 4);
+    context.bezierCurveTo(0, 0, -8, -6, -8, -1);
+    context.bezierCurveTo(-8, 4, 0, 8, 0, 12);
+    context.bezierCurveTo(0, 8, 8, 4, 8, -1);
+    context.bezierCurveTo(8, -6, 0, 0, 0, 4);
+    context.fillStyle = pink ? `rgba(255,130,170,${alpha})` : `rgba(200,140,255,${alpha})`;
+    context.fill();
+    context.restore();
+  };
+  const animate = time => {
+    context.clearRect(0, 0, width, height);
+    for (const particle of particles) {
+      particle.y -= particle.speed;
+      if (particle.y < -20) { particle.y = height + 20; particle.x = Math.random() * width; }
+      drawHeart(particle.x + Math.sin(time / 1500 + particle.phase) * 12, particle.y, particle.size, particle.alpha, particle.pink);
+    }
+    requestAnimationFrame(animate);
+  };
+  addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>
